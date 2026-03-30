@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talabalar Yotoqxonasi — Axborot Tizimi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#87CEEB 0%,#B0E0FF 45%,#E0F4FF 100%);min-height:100vh;color:#1a3a5c;}
+
+/* ─── LOGIN ─────────────────────────────── */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.login-wrap{background:rgba(255,255,255,0.88);backdrop-filter:blur(12px);border-radius:24px;padding:40px 36px;box-shadow:0 12px 48px rgba(21,101,192,0.18);max-width:480px;width:100%;}
+.login-logo{text-align:center;font-size:3rem;margin-bottom:6px;}
+.login-title{text-align:center;font-size:1.3rem;font-weight:800;color:#0d47a1;margin-bottom:4px;}
+.login-sub{text-align:center;font-size:0.82rem;color:#546e7a;margin-bottom:28px;}
+.role-tabs{display:flex;gap:6px;margin-bottom:24px;background:rgba(33,150,243,0.08);border-radius:14px;padding:5px;}
+.role-tab{flex:1;padding:10px 6px;border:none;background:none;border-radius:10px;cursor:pointer;font-size:0.8rem;font-weight:700;color:#546e7a;transition:all .2s;text-align:center;}
+.role-tab.active{background:#1565C0;color:#fff;box-shadow:0 2px 10px rgba(21,101,192,0.3);}
+.role-tab:hover:not(.active){background:rgba(33,150,243,0.12);}
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.fg label{font-size:0.82rem;font-weight:700;color:#37607a;}
+.fg input,.fg select{padding:11px 14px;border:1.5px solid rgba(33,150,243,0.3);border-radius:10px;font-size:0.9rem;background:rgba(255,255,255,0.9);color:#1a3a5c;outline:none;transition:border-color .2s;}
+.fg input:focus,.fg select:focus{border-color:#2196F3;box-shadow:0 0 0 3px rgba(33,150,243,0.15);}
+.login-btn{width:100%;padding:13px;background:linear-gradient(90deg,#1565C0,#2196F3);color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;margin-top:4px;transition:all .2s;}
+.login-btn:hover{background:linear-gradient(90deg,#0d47a1,#1976D2);box-shadow:0 4px 18px rgba(33,150,243,0.4);}
+.login-hint{font-size:0.76rem;color:#78909c;text-align:center;margin-top:16px;padding-top:14px;border-top:1px solid rgba(33,150,243,0.12);line-height:1.8;}
+.login-error{background:#ffcdd2;color:#b71c1c;padding:10px 14px;border-radius:10px;font-size:0.85rem;margin-bottom:14px;display:none;border-left:4px solid #e53935;}
+
+/* ─── APP ────────────────────────────────── */
+#appScreen{display:none;}
+header{background:linear-gradient(90deg,#1565C0,#1976D2,#2196F3);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 16px rgba(21,101,192,0.3);}
+.logo{font-size:2rem;}
+header h1{font-size:1.15rem;font-weight:700;}
+header p{font-size:0.78rem;opacity:.85;margin-top:2px;}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.user-badge{background:rgba(255,255,255,0.18);border-radius:20px;padding:6px 16px;font-size:0.82rem;font-weight:700;}
+.logout-btn{background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.4);color:#fff;border-radius:10px;padding:7px 14px;cursor:pointer;font-size:0.82rem;font-weight:700;transition:all .2s;}
+.logout-btn:hover{background:rgba(255,255,255,0.25);}
+
+nav{background:rgba(255,255,255,0.55);backdrop-filter:blur(8px);border-bottom:1px solid rgba(33,150,243,0.2);display:flex;gap:2px;padding:0 24px;flex-wrap:wrap;}
+nav button{background:none;border:none;padding:13px 14px;cursor:pointer;font-size:0.84rem;font-weight:600;color:#1565C0;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;}
+nav button:hover{border-bottom-color:#2196F3;background:rgba(33,150,243,0.08);}
+nav button.active{border-bottom-color:#1565C0;background:rgba(33,150,243,0.1);}
+
+main{padding:24px 28px;max-width:1200px;margin:0 auto;}
+.page{display:none;}
+.page.active{display:block;}
+.page-title{font-size:1.3rem;font-weight:800;color:#0d47a1;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin-bottom:22px;}
+.stat-card{background:rgba(255,255,255,0.78);border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(33,150,243,0.1);border:1px solid rgba(255,255,255,0.85);text-align:center;transition:transform .2s;}
+.stat-card:hover{transform:translateY(-3px);}
+.stat-card .icon{font-size:2rem;margin-bottom:6px;}
+.stat-card .value{font-size:1.9rem;font-weight:800;color:#1565C0;}
+.stat-card .label{font-size:0.79rem;color:#546e7a;margin-top:3px;}
+
+.card{background:rgba(255,255,255,0.78);border-radius:16px;padding:22px;box-shadow:0 4px 18px rgba(33,150,243,0.1);border:1px solid rgba(255,255,255,0.85);margin-bottom:20px;}
+.card h2{font-size:1rem;color:#1565C0;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid rgba(33,150,243,0.15);display:flex;align-items:center;gap:7px;}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group label{font-size:0.82rem;font-weight:700;color:#37607a;}
+.form-group input,.form-group select,.form-group textarea{padding:10px 13px;border:1.5px solid rgba(33,150,243,0.3);border-radius:10px;font-size:0.88rem;background:rgba(255,255,255,0.9);color:#1a3a5c;outline:none;transition:border-color .2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#2196F3;box-shadow:0 0 0 3px rgba(33,150,243,0.12);}
+
+.btn{padding:10px 20px;border:none;border-radius:10px;cursor:pointer;font-size:0.87rem;font-weight:700;transition:all .2s;display:inline-flex;align-items:center;gap:5px;}
+.btn-primary{background:linear-gradient(90deg,#1565C0,#2196F3);color:#fff;}
+.btn-primary:hover{box-shadow:0 4px 14px rgba(33,150,243,0.4);transform:translateY(-1px);}
+.btn-success{background:linear-gradient(90deg,#2e7d32,#43a047);color:#fff;}
+.btn-success:hover{box-shadow:0 4px 14px rgba(67,160,71,0.35);}
+.btn-danger{background:linear-gradient(90deg,#c62828,#e53935);color:#fff;}
+.btn-danger:hover{box-shadow:0 4px 14px rgba(229,57,53,0.35);}
+.btn-warning{background:linear-gradient(90deg,#e65100,#f57c00);color:#fff;}
+.btn-sm{padding:6px 12px;font-size:0.78rem;border-radius:8px;}
+.btn-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+
+table{width:100%;border-collapse:collapse;font-size:0.84rem;}
+thead{background:linear-gradient(90deg,#1565C0,#2196F3);color:#fff;}
+thead th{padding:11px 12px;text-align:left;font-weight:700;font-size:0.79rem;}
+tbody tr{border-bottom:1px solid rgba(33,150,243,0.1);transition:background .15s;}
+tbody tr:hover{background:rgba(33,150,243,0.05);}
+tbody td{padding:10px 12px;vertical-align:middle;}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.73rem;font-weight:700;}
+.bg{background:#c8e6c9;color:#1b5e20;}
+.bb{background:#bbdefb;color:#0d47a1;}
+.bo{background:#ffe0b2;color:#bf360c;}
+.br{background:#ffcdd2;color:#b71c1c;}
+.bgy{background:#eceff1;color:#546e7a;}
+
+.alert{padding:11px 16px;border-radius:10px;font-size:0.85rem;margin-bottom:14px;display:flex;align-items:center;gap:9px;}
+.a-info{background:#e3f2fd;border-left:4px solid #2196F3;color:#0d47a1;}
+.a-ok{background:#e8f5e9;border-left:4px solid #43a047;color:#1b5e20;}
+.a-warn{background:#fff3e0;border-left:4px solid #f57c00;color:#bf360c;}
+
+.pbar{height:9px;background:rgba(33,150,243,0.13);border-radius:10px;overflow:hidden;margin-top:4px;}
+.pfill{height:100%;border-radius:10px;background:linear-gradient(90deg,#2196F3,#42a5f5);}
+.pfill.high{background:linear-gradient(90deg,#e53935,#ef5350);}
+.pfill.med{background:linear-gradient(90deg,#f57c00,#ffa726);}
+
+.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px;}
+.room-card{background:rgba(255,255,255,0.88);border-radius:12px;padding:14px;text-align:center;border:2px solid #ddd;transition:all .2s;box-shadow:0 2px 8px rgba(33,150,243,0.08);}
+.room-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(33,150,243,0.16);}
+.room-card.available{border-color:#43a047;}
+.room-card.full{border-color:#e53935;opacity:.75;}
+.room-card.partial{border-color:#f57c00;}
+.rnum{font-size:1.3rem;font-weight:800;color:#1565C0;}
+.rcap{font-size:0.75rem;color:#546e7a;margin-top:3px;}
+
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid rgba(33,150,243,0.1);}
+.ni-icon{font-size:1.4rem;flex-shrink:0;}
+.ni-text{flex:1;}
+.ni-text strong{font-size:0.87rem;display:block;}
+.ni-text span{font-size:0.77rem;color:#546e7a;}
+
+.profile-card{background:linear-gradient(135deg,#1565C0,#2196F3);color:#fff;border-radius:18px;padding:26px;margin-bottom:20px;}
+.profile-card .name{font-size:1.35rem;font-weight:800;}
+.profile-card .meta{font-size:0.85rem;opacity:.85;margin-top:6px;}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;}
+.pi{background:rgba(255,255,255,0.18);border-radius:12px;padding:12px 14px;}
+.pi-l{font-size:0.73rem;opacity:.8;}
+.pi-v{font-size:0.95rem;font-weight:700;margin-top:3px;}
+
+.tab-buttons{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.tab-btn{padding:7px 16px;border-radius:20px;border:2px solid rgba(33,150,243,0.3);background:none;cursor:pointer;font-size:0.82rem;font-weight:600;color:#1565C0;transition:all .2s;}
+.tab-btn.active{background:#1565C0;color:#fff;border-color:#1565C0;}
+.tab-btn:hover:not(.active){background:rgba(33,150,243,0.1);}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 16px 64px rgba(0,0,0,0.25);}
+.modal h3{font-size:1.1rem;color:#0d47a1;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid rgba(33,150,243,0.15);}
+.modal-actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;}
+.modal .form-grid{gap:12px;}
+
+footer{text-align:center;padding:16px;color:#546e7a;font-size:0.78rem;background:rgba(255,255,255,0.3);margin-top:24px;}
+@media(max-width:600px){main{padding:14px;}nav{padding:0 10px;}header{padding:12px 14px;}.pgrid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ════════════ LOGIN ════════════ -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-logo">🏢</div>
+    <div class="login-title">Talabalar Yotoqxonasi</div>
+    <div class="login-sub">Axborot Boshqaruv Tizimi — Kirish</div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="selRole('talaba',this)">👨‍🎓 Talaba</button>
+      <button class="role-tab" onclick="selRole('mamuriyet',this)">🏠 Ma'muriyat</button>
+      <button class="role-tab" onclick="selRole('dekan',this)">🎓 Dekan</button>
+    </div>
+
+    <div id="loginError" class="login-error">❌ Login yoki parol noto'g'ri!</div>
+
+    <div class="fg"><label>Login</label><input type="text" id="loginUser" placeholder="loginni kiriting"></div>
+    <div class="fg"><label>Parol</label><input type="password" id="loginPass" placeholder="parolni kiriting"></div>
+    <button class="login-btn" onclick="doLogin()">🔐 Kirish</button>
+
+    <div class="login-hint">
+      👨‍🎓 <b>Talaba:</b> <code>talaba1</code> / <code>1234</code><br>
+      🏠 <b>Ma'muriyat:</b> <code>admin</code> / <code>admin123</code><br>
+      🎓 <b>Dekan:</b> <code>dekan</code> / <code>dekan123</code>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ APP ════════════ -->
+<div id="appScreen">
+  <header>
+    <div class="logo">🏢</div>
+    <div>
+      <h1>Talabalar Yotoqxonasi — Axborot Tizimi</h1>
+      <p id="headerSub">Boshqaruv platformasi</p>
+    </div>
+    <div class="header-right">
+      <div class="user-badge" id="userBadge">👤</div>
+      <button class="logout-btn" onclick="doLogout()">🚪 Chiqish</button>
+    </div>
+  </header>
+
+  <nav id="mainNav"></nav>
+
+  <main>
+    <!-- TALABA PAGES -->
+    <div id="p-profil" class="page">
+      <div class="page-title">👤 Mening Profilim</div>
+      <div id="tProfil"></div>
+    </div>
+
+    <div id="p-xona" class="page">
+      <div class="page-title">🚪 Mening Xonam</div>
+      <div id="tXona"></div>
+    </div>
+
+    <div id="p-tolov-t" class="page">
+      <div class="page-title">💳 Mening To'lovlarim</div>
+      <div id="tTolov"></div>
+    </div>
+
+    <div id="p-ariza" class="page">
+      <div class="page-title">📝 Ariza Yuborish</div>
+      <div class="card">
+        <h2>📋 Yangi Ariza</h2>
+        <div class="form-grid">
+          <div class="form-group"><label>Ariza turi</label>
+            <select id="arizaTur">
+              <option>Yashash muddatini uzaytirish</option>
+              <option>Xona almashtirish</option>
+              <option>Shikoyat</option>
+              <option>Texnik nosozlik</option>
+              <option>Boshqa</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:span 2;">
+            <label>Ariza matni</label>
+            <textarea id="arizaMatn" rows="4" placeholder="Murojaat matnini kiriting..."></textarea>
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="yuborAriza()">📤 Yuborish</button></div>
+        <div id="arizaMsg" style="margin-top:12px;"></div>
+      </div>
+      <div class="card"><h2>📋 Mening Arizalarim</h2><div id="arizaList"></div></div>
+    </div>
+
+    <!-- ADMIN / DEKAN PAGES -->
+    <div id="p-dashboard" class="page">
+      <div class="page-title">📊 Bosh Sahifa</div>
+      <div class="stats-grid" id="dashStats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="card"><h2>🏠 Xonalar Bandligi</h2><div id="dashBandlik"></div></div>
+        <div class="card"><h2>⚡ So'nggi Faoliyat</h2><div id="dashFaol"></div></div>
+      </div>
+    </div>
+
+    <div id="p-talabalar" class="page">
+      <div class="page-title">👤 Talabalar</div>
+      <div class="card">
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+          <input type="text" id="sSearch" placeholder="🔍 Qidirish..." oninput="renderStudents()" style="flex:1;min-width:180px;padding:9px 13px;border:1.5px solid rgba(33,150,243,0.3);border-radius:10px;font-size:0.88rem;outline:none;">
+          <select id="sFakFilter" onchange="renderStudents()" style="padding:9px 12px;border:1.5px solid rgba(33,150,243,0.3);border-radius:10px;font-size:0.88rem;background:#fff;">
+            <option value="">Barcha Fakultetlar</option>
+            <option>IT</option><option>Iqtisodiyot</option><option>Huquqshunoslik</option><option>Tibbiyot</option>
+          </select>
+          <button class="btn btn-primary" id="btnAddStudent" onclick="openAddStudent()" style="display:none;">➕ Yangi Talaba</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>F.I.Sh.</th><th>Fakultet</th><th>Kurs</th><th>Xona</th><th>To'lov</th><th>Holat</th><th>Amallar</th></tr></thead>
+          <tbody id="studentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="p-xonalar" class="page">
+      <div class="page-title">🚪 Xonalar</div>
+      <div class="card">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+          <div class="tab-buttons" style="margin-bottom:0;">
+            <button class="tab-btn active" onclick="filterRooms('all',this)">Barchasi</button>
+            <button class="tab-btn" onclick="filterRooms('available',this)">Bo'sh</button>
+            <button class="tab-btn" onclick="filterRooms('partial',this)">Qisman</button>
+            <button class="tab-btn" onclick="filterRooms('full',this)">To'liq</button>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="openModal('modalRoom')">➕ Xona Qo'shish</button>
+        </div>
+        <div class="room-grid" id="roomGrid"></div>
+      </div>
+    </div>
+
+    <div id="p-tolovlar" class="page">
+      <div class="page-title">💳 To'lovlar</div>
+      <div class="stats-grid" id="tolovStats"></div>
+      <div class="card">
+        <h2>📋 To'lovlar Tarixi</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Talaba</th><th>Summa</th><th>Usul</th><th>Sana</th><th>Holat</th><th>Amallar</th></tr></thead>
+          <tbody id="tolovBody"></tbody>
+        </table>
+      </div>
+      <div class="card" id="tolovFormWrap">
+        <h2>💳 To'lov Qayd Qilish</h2>
+        <div class="form-grid">
+          <div class="form-group"><label>Talaba *</label><select id="tolovTalaba"></select></div>
+          <div class="form-group"><label>Summa (so'm) *</label><input type="number" id="tolovSumma" placeholder="250000"></div>
+          <div class="form-group"><label>Usul</label><select id="tolovUsul"><option>Click</option><option>Payme</option><option>Naqd</option><option>Bank</option></select></div>
+          <div class="form-group"><label>Sana</label><input type="date" id="tolovSana"></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-success" onclick="addTolov()">✅ Tasdiqlash</button></div>
+      </div>
+    </div>
+
+    <div id="p-kirish" class="page">
+      <div class="page-title">🔐 Kirish/Chiqish Nazorati</div>
+      <div class="card">
+        <h2>🔑 Qayd Qilish</h2>
+        <div class="form-grid">
+          <div class="form-group"><label>Talaba</label><select id="accessTalaba"></select></div>
+          <div class="form-group"><label>Amal</label><select id="accessAmal"><option>Kirish</option><option>Chiqish</option></select></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-success" onclick="addAccess()">✅ Qayd Qilish</button></div>
+      </div>
+      <div class="card">
+        <h2>📋 Jurnal</h2>
+        <table>
+          <thead><tr><th>Talaba</th><th>Xona</th><th>Amal</th><th>Vaqt</th><th>Holat</th><th>O'chirish</th></tr></thead>
+          <tbody id="accessBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="p-hisobot" class="page">
+      <div class="page-title">📈 Hisobotlar</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="card"><h2>🎓 Fakultet Bo'yicha</h2><div id="hFak"></div></div>
+        <div class="card"><h2>🏠 Xonalar Holati</h2><div id="hXona"></div></div>
+      </div>
+      <div class="card"><h2>💵 Moliyaviy Ko'rsatkichlar</h2><div id="hMoliya"></div></div>
+    </div>
+
+    <div id="p-arizalar" class="page">
+      <div class="page-title">📋 Kelgan Arizalar</div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Talaba</th><th>Tur</th><th>Matn</th><th>Sana</th><th>Holat</th><th>Amallar</th></tr></thead>
+          <tbody id="adminArizaBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="p-bildirishnoma" class="page">
+      <div class="page-title">🔔 Bildirishnomalar</div>
+      <div class="card">
+        <h2>📤 Yuborish</h2>
+        <div class="form-grid">
+          <div class="form-group"><label>Kanal</label><select id="notifKanal"><option>Tizim</option><option>SMS</option><option>Email</option></select></div>
+          <div class="form-group" style="grid-column:span 2;"><label>Xabar</label><textarea id="notifMatn" rows="3" placeholder="Xabar matni..."></textarea></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="sendNotif()">📤 Yuborish</button></div>
+      </div>
+      <div class="card"><h2>📬 Tarix</h2><div id="notifList"></div></div>
+    </div>
+  </main>
+
+  <footer>© 2026 Talabalar Yotoqxonasi Axborot Tizimi · Barcha huquqlar himoyalangan</footer>
+</div>
+
+<!-- ════ MODALS ════ -->
+<div class="modal-bg" id="modalStudent">
+  <div class="modal">
+    <h3 id="mStudTitle">👤 Yangi Talaba</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Familiya *</label><input id="mF" placeholder="Aliyev"></div>
+      <div class="form-group"><label>Ismi *</label><input id="mI" placeholder="Aziz"></div>
+      <div class="form-group"><label>Otasining ismi</label><input id="mO" placeholder="Kamoliddinovich"></div>
+      <div class="form-group"><label>Telefon</label><input id="mTel" placeholder="+998901234567"></div>
+      <div class="form-group"><label>Pasport</label><input id="mPas" placeholder="AB1234567"></div>
+      <div class="form-group"><label>Tug'ilgan sana</label><input type="date" id="mTug"></div>
+      <div class="form-group"><label>Fakultet *</label>
+        <select id="mFak"><option>IT</option><option>Iqtisodiyot</option><option>Huquqshunoslik</option><option>Tibbiyot</option></select>
+      </div>
+      <div class="form-group"><label>Kurs</label>
+        <select id="mKurs"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      </div>
+      <div class="form-group"><label>Xona raqami</label><input id="mXona" placeholder="203"></div>
+      <div class="form-group"><label>Login *</label><input id="mLogin" placeholder="talaba5"></div>
+      <div class="form-group"><label>Parol *</label><input id="mParol" placeholder="****"></div>
+      <div class="form-group"><label>Kirish sanasi</label><input type="date" id="mKSana"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" onclick="closeModal('modalStudent')">Bekor</button>
+      <button class="btn btn-success" onclick="saveStudent()">💾 Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalRoom">
+  <div class="modal">
+    <h3>🚪 Xona Qo'shish</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Xona raqami *</label><input id="rNum" placeholder="204"></div>
+      <div class="form-group"><label>Qavat</label><select id="rQavat"><option>1</option><option>2</option><option>3</option></select></div>
+      <div class="form-group"><label>Sig'im *</label><input type="number" id="rCap" value="3" min="1" max="8"></div>
+      <div class="form-group"><label>Tur</label><select id="rTur"><option>Oddiy</option><option>Maxsus</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" onclick="closeModal('modalRoom')">Bekor</button>
+      <button class="btn btn-success" onclick="saveRoom()">💾 Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalView">
+  <div class="modal">
+    <h3 id="mViewTitle">Ma'lumot</h3>
+    <div id="mViewBody"></div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal('modalView')">Yopish</button></div>
+  </div>
+</div>
+
+<script>
+/* ══ STORAGE ══ */
+const LS = {
+  get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+};
+
+/* ══ INIT DATA ══ */
+function initData(){
+  if(LS.get('v2_init'))return;
+  LS.set('students',[
+    {id:1001,familiya:'Aliyev',ismi:'Aziz',otasi:'Kamoliddinovich',telefon:'+998901234567',pasport:'AB1234567',tug:'2003-05-12',fakultet:'IT',kurs:'2',xona:'203',tolov:'To\'langan',holat:'Faol',login:'talaba1',parol:'1234',kirishSana:'2024-09-01'},
+    {id:1002,familiya:'Rahimova',ismi:'Dilnoza',otasi:'Umarovna',telefon:'+998931234567',pasport:'AB7654321',tug:'2004-03-20',fakultet:'Iqtisodiyot',kurs:'1',xona:'108',tolov:'Kutilmoqda',holat:'Faol',login:'talaba2',parol:'1234',kirishSana:'2024-09-01'},
+    {id:1003,familiya:'Kamolov',ismi:'Jasur',otasi:'Baxromovich',telefon:'+998991234567',pasport:'CD1234567',tug:'2002-11-05',fakultet:'Huquqshunoslik',kurs:'3',xona:'201',tolov:'Kechikdi',holat:'Ogohlantirish',login:'talaba3',parol:'1234',kirishSana:'2024-09-01'},
+    {id:1004,familiya:'Mirzayeva',ismi:'Shahlo',otasi:'Akbarovna',telefon:'+998711234567',pasport:'EF9876543',tug:'2001-08-14',fakultet:'Tibbiyot',kurs:'4',xona:'115',tolov:'To\'langan',holat:'Faol',login:'talaba4',parol:'1234',kirishSana:'2023-09-01'},
+  ]);
+  LS.set('rooms',[
+    {id:'101',qavat:'1',cap:3,tur:'Oddiy'},{id:'102',qavat:'1',cap:2,tur:'Oddiy'},{id:'108',qavat:'1',cap:4,tur:'Oddiy'},
+    {id:'115',qavat:'1',cap:3,tur:'Maxsus'},{id:'201',qavat:'2',cap:3,tur:'Oddiy'},{id:'203',qavat:'2',cap:4,tur:'Oddiy'},
+    {id:'215',qavat:'2',cap:2,tur:'Oddiy'},{id:'301',qavat:'3',cap:3,tur:'Oddiy'},{id:'312',qavat:'3',cap:4,tur:'Oddiy'},
+  ]);
+  LS.set('tolovlar',[
+    {id:'TRX001',studentId:1001,summa:250000,usul:'Click',sana:'2026-02-20',holat:'Muvaffaqiyatli'},
+    {id:'TRX002',studentId:1004,summa:250000,usul:'Payme',sana:'2026-02-22',holat:'Muvaffaqiyatli'},
+    {id:'TRX003',studentId:1003,summa:250000,usul:'Naqd', sana:'',holat:'Kechikdi'},
+  ]);
+  LS.set('access_log',[
+    {studentId:1001,amal:'Kirish',vaqt:'2026-02-23T09:42'},
+    {studentId:1004,amal:'Chiqish',vaqt:'2026-02-23T08:15'},
+    {studentId:1003,amal:'Kirish',vaqt:'2026-02-22T23:42'},
+  ]);
+  LS.set('arizalar',[]);
+  LS.set('notiflar',[{matn:"Barcha talabalarga: oy to'lovi 1 martdan boshlanadi.",kanal:'Tizim',sana:'2026-02-20 09:00',kim:'admin'}]);
+  LS.set('v2_init',true);
+}
+
+/* ══ AUTH ══ */
+const FIXED = {
+  admin:{parol:'admin123',rol:'mamuriyet',ism:'Bozorov Bahrom (Ma\'muriyat)'},
+  dekan:{parol:'dekan123',rol:'dekan',ism:'Yusupov Nodir (Dekan)'},
+};
+let CU=null, selRol='talaba';
+
+function selRole(r,btn){
+  selRol=r;
+  document.querySelectorAll('.role-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('loginError').style.display='none';
+}
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  document.getElementById('loginError').style.display='none';
+  if(selRol==='talaba'){
+    const s=LS.get('students',[]).find(x=>x.login===u&&x.parol===p);
+    if(s){CU={...s,rol:'talaba'};startApp();return;}
+  } else {
+    const a=FIXED[u];
+    if(a&&a.parol===p&&a.rol===selRol){CU={login:u,ism:a.ism,rol:selRol};startApp();return;}
+  }
+  document.getElementById('loginError').style.display='flex';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function doLogout(){
+  CU=null;
+  document.getElementById('appScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+
+/* ══ PAGE CONFIG ══ */
+const PAGES={
+  talaba:[
+    {id:'profil',label:'👤 Profilim'},
+    {id:'xona',label:'🚪 Xonam'},
+    {id:'tolov-t',label:'💳 To\'lovlar'},
+    {id:'ariza',label:'📝 Ariza'},
+  ],
+  mamuriyet:[
+    {id:'dashboard',label:'📊 Bosh Sahifa'},
+    {id:'talabalar',label:'👤 Talabalar'},
+    {id:'xonalar',label:'🚪 Xonalar'},
+    {id:'tolovlar',label:'💳 To\'lovlar'},
+    {id:'kirish',label:'🔐 Kirish/Chiqish'},
+    {id:'arizalar',label:'📋 Arizalar'},
+    {id:'bildirishnoma',label:'🔔 Bildirishnomalar'},
+  ],
+  dekan:[
+    {id:'dashboard',label:'📊 Umumiy Holat'},
+    {id:'talabalar',label:'👤 Talabalar'},
+    {id:'hisobot',label:'📈 Hisobotlar'},
+    {id:'tolovlar',label:'💳 To\'lovlar'},
+    {id:'arizalar',label:'📋 Arizalar'},
+  ],
+};
+
+function startApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appScreen').style.display='block';
+  const rol=CU.rol;
+  const ism=rol==='talaba'?(CU.familiya+' '+CU.ismi):CU.ism;
+  const icon=rol==='talaba'?'👨‍🎓':rol==='mamuriyet'?'🏠':'🎓';
+  document.getElementById('userBadge').textContent=icon+' '+ism;
+  document.getElementById('headerSub').textContent=
+    rol==='talaba'?'Talaba shaxsiy kabineti':
+    rol==='mamuriyet'?'Ma\'muriyat boshqaruv paneli':'Dekan boshqaruv paneli';
+
+  const nav=document.getElementById('mainNav');
+  nav.innerHTML='';
+  PAGES[rol].forEach(p=>{
+    const btn=document.createElement('button');
+    btn.textContent=p.label;
+    btn.onclick=()=>showPage(p.id);
+    nav.appendChild(btn);
+  });
+
+  // Show add student btn only for mamuriyet
+  const addBtn=document.getElementById('btnAddStudent');
+  if(addBtn)addBtn.style.display=rol==='mamuriyet'?'inline-flex':'none';
+
+  showPage(PAGES[rol][0].id);
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#mainNav button').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById('p-'+id);
+  if(pg)pg.classList.add('active');
+  const pages=PAGES[CU?.rol]||[];
+  pages.forEach((p,i)=>{
+    const btns=document.querySelectorAll('#mainNav button');
+    if(p.id===id&&btns[i])btns[i].classList.add('active');
+  });
+  renderPage(id);
+}
+
+function renderPage(id){
+  ({
+    'profil':renderProfil,'xona':renderXona,'tolov-t':renderTalabaTolov,'ariza':renderAriza,
+    'dashboard':renderDashboard,'talabalar':renderStudents,'xonalar':()=>renderRooms(curFilter),
+    'tolovlar':renderTolovlar,'kirish':renderAccess,'hisobot':renderHisobot,
+    'arizalar':renderAdminArizalar,'bildirishnoma':renderNotiflar,
+  }[id]||function(){})();
+}
+
+/* ══ TALABA PROFIL ══ */
+function renderProfil(){
+  const s=CU;
+  document.getElementById('tProfil').innerHTML=`
+    <div class="profile-card">
+      <div class="name">👤 ${s.familiya} ${s.ismi} ${s.otasi||''}</div>
+      <div class="meta">Talaba ID: #${s.id} · ${s.fakultet} · ${s.kurs}-kurs</div>
+      <div class="pgrid">
+        <div class="pi"><div class="pi-l">Telefon</div><div class="pi-v">${s.telefon}</div></div>
+        <div class="pi"><div class="pi-l">Pasport</div><div class="pi-v">${s.pasport}</div></div>
+        <div class="pi"><div class="pi-l">Xona</div><div class="pi-v">${s.xona||'Belgilanmagan'}</div></div>
+        <div class="pi"><div class="pi-l">Kirish sanasi</div><div class="pi-v">${s.kirishSana||'—'}</div></div>
+        <div class="pi"><div class="pi-l">To'lov holati</div><div class="pi-v">${s.tolov}</div></div>
+        <div class="pi"><div class="pi-l">Holat</div><div class="pi-v">${s.holat}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>✏️ Telefon Raqamini Yangilash</h2>
+      <div class="form-group" style="max-width:280px;"><label>Yangi telefon</label>
+        <input id="newTel" value="${s.telefon}">
+      </div>
+      <div class="btn-row"><button class="btn btn-success" onclick="saveTel()">💾 Saqlash</button></div>
+      <div id="telMsg" style="margin-top:10px;"></div>
+    </div>`;
+}
+function saveTel(){
+  const tel=document.getElementById('newTel').value.trim();
+  const students=LS.get('students',[]);
+  const idx=students.findIndex(x=>x.id===CU.id);
+  if(idx>=0){students[idx].telefon=tel;LS.set('students',students);CU.telefon=tel;}
+  document.getElementById('telMsg').innerHTML='<div class="alert a-ok">✅ Saqlandi!</div>';
+}
+
+/* ══ TALABA XONA ══ */
+function renderXona(){
+  const students=LS.get('students',[]);
+  const rooms=LS.get('rooms',[]);
+  const s=CU;
+  const room=rooms.find(r=>r.id===s.xona);
+  if(!room){document.getElementById('tXona').innerHTML='<div class="alert a-warn">⚠️ Sizga hali xona belgilanmagan.</div>';return;}
+  const mates=students.filter(x=>x.xona===s.xona&&x.id!==s.id);
+  document.getElementById('tXona').innerHTML=`
+    <div class="card">
+      <h2>🚪 Xona #${room.id}</h2>
+      <div class="pgrid" style="grid-template-columns:1fr 1fr;">
+        <div class="pi" style="background:rgba(33,150,243,0.08);"><div class="pi-l">Xona raqami</div><div class="pi-v" style="color:#1565C0;">${room.id}</div></div>
+        <div class="pi" style="background:rgba(33,150,243,0.08);"><div class="pi-l">Qavat</div><div class="pi-v" style="color:#1565C0;">${room.qavat}-qavat</div></div>
+        <div class="pi" style="background:rgba(33,150,243,0.08);"><div class="pi-l">Sig'im</div><div class="pi-v" style="color:#1565C0;">${room.cap} kishi</div></div>
+        <div class="pi" style="background:rgba(33,150,243,0.08);"><div class="pi-l">Tur</div><div class="pi-v" style="color:#1565C0;">${room.tur}</div></div>
+      </div>
+    </div>
+    <div class="card"><h2>👥 Xona Hamrohlari</h2>
+      ${mates.length?mates.map(r=>`<div style="padding:9px 0;border-bottom:1px solid rgba(33,150,243,0.1);">👤 ${r.familiya} ${r.ismi} — ${r.fakultet} ${r.kurs}-kurs</div>`).join(''):'<p style="color:#546e7a;font-size:0.88rem;">Boshqa talaba yo\'q.</p>'}
+    </div>`;
+}
+
+/* ══ TALABA TO'LOV ══ */
+function renderTalabaTolov(){
+  const t=LS.get('tolovlar',[]).filter(x=>x.studentId===CU.id);
+  document.getElementById('tTolov').innerHTML=`<div class="card"><h2>💳 To'lovlar Tarixi</h2>
+    <table><thead><tr><th>ID</th><th>Summa</th><th>Usul</th><th>Sana</th><th>Holat</th></tr></thead>
+    <tbody>${t.length?t.map(x=>`<tr><td><b>${x.id}</b></td><td>${Number(x.summa).toLocaleString()} so'm</td><td>${x.usul}</td><td>${x.sana||'—'}</td>
+      <td><span class="badge ${x.holat==='Muvaffaqiyatli'?'bg':x.holat==='Kechikdi'?'br':'bo'}">${x.holat}</span></td></tr>`).join('')
+      :'<tr><td colspan="5" style="text-align:center;color:#546e7a;padding:18px;">To\'lovlar mavjud emas</td></tr>'}</tbody></table></div>`;
+}
+
+/* ══ ARIZA (TALABA) ══ */
+function renderAriza(){
+  const my=LS.get('arizalar',[]).filter(a=>a.studentId===CU.id);
+  document.getElementById('arizaList').innerHTML=my.length
+    ?my.map(a=>`<div class="notif-item"><div class="ni-icon">📋</div>
+      <div class="ni-text"><strong>${a.tur}</strong><span>${a.matn}</span><br><span style="color:#78909c;">${a.sana} · ${a.holat}</span></div>
+      <span class="badge ${a.holat==='Ko\'rib chiqilmoqda'?'bb':a.holat==='Qabul qilindi'?'bg':'br'}">${a.holat}</span></div>`).join('')
+    :'<p style="color:#546e7a;font-size:0.88rem;">Arizalar mavjud emas</p>';
+}
+function yuborAriza(){
+  const tur=document.getElementById('arizaTur').value;
+  const matn=document.getElementById('arizaMatn').value.trim();
+  if(!matn){document.getElementById('arizaMsg').innerHTML='<div class="alert a-warn">⚠️ Matn kiriting!</div>';return;}
+  const arr=LS.get('arizalar',[]);
+  arr.push({id:Date.now(),studentId:CU.id,studentFIO:CU.familiya+' '+CU.ismi,tur,matn,sana:new Date().toLocaleDateString('uz'),holat:"Ko'rib chiqilmoqda"});
+  LS.set('arizalar',arr);
+  document.getElementById('arizaMatn').value='';
+  document.getElementById('arizaMsg').innerHTML='<div class="alert a-ok">✅ Ariza yuborildi!</div>';
+  renderAriza();
+}
+
+/* ══ DASHBOARD ══ */
+function renderDashboard(){
+  const students=LS.get('students',[]),rooms=LS.get('rooms',[]),tolovlar=LS.get('tolovlar',[]),log=LS.get('access_log',[]);
+  document.getElementById('dashStats').innerHTML=`
+    <div class="stat-card"><div class="icon">👨‍🎓</div><div class="value">${students.length}</div><div class="label">Jami Talabalar</div></div>
+    <div class="stat-card"><div class="icon">🚪</div><div class="value">${rooms.length}</div><div class="label">Jami Xonalar</div></div>
+    <div class="stat-card"><div class="icon">⚠️</div><div class="value" style="color:#c62828;">${students.filter(s=>s.tolov==='Kechikdi').length}</div><div class="label">To'lov Kechikdi</div></div>
+    <div class="stat-card"><div class="icon">✅</div><div class="value" style="color:#2e7d32;">${tolovlar.filter(t=>t.holat==='Muvaffaqiyatli').length}</div><div class="label">To'lovlar Tasdiqlandi</div></div>`;
+
+  document.getElementById('dashBandlik').innerHTML=[1,2,3].map(f=>{
+    const fr=rooms.filter(r=>r.qavat==f);
+    const occ=fr.filter(r=>students.some(s=>s.xona===r.id)).length;
+    const pct=fr.length?Math.round(occ/fr.length*100):0;
+    const cls=pct>=85?'high':pct>=50?'med':'';
+    return `<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:0.83rem;margin-bottom:3px;"><span>${f}-qavat</span><b>${occ}/${fr.length} xona</b></div>
+      <div class="pbar"><div class="pfill ${cls}" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+
+  document.getElementById('dashFaol').innerHTML=log.slice().reverse().slice(0,5).map(a=>{
+    const s=students.find(x=>x.id===a.studentId);
+    const nm=s?s.familiya+' '+s.ismi:'#'+a.studentId;
+    const late=new Date(a.vaqt).getHours()>=23;
+    return `<div class="notif-item" style="padding:8px 0;"><div class="ni-icon">${a.amal==='Kirish'?'🔓':'🔒'}</div>
+      <div class="ni-text"><strong>${nm}</strong><span>${a.amal} · ${a.vaqt.replace('T',' ')}</span></div>
+      ${late?'<span class="badge br">Kech</span>':''}</div>`;
+  }).join('')||'<p style="color:#546e7a;font-size:0.85rem;">Faoliyat yo\'q</p>';
+}
+
+/* ══ STUDENTS ══ */
+function renderStudents(){
+  const students=LS.get('students',[]);
+  const q=(document.getElementById('sSearch')?.value||'').toLowerCase();
+  const fak=document.getElementById('sFakFilter')?.value||'';
+  const fil=students.filter(s=>(s.familiya+' '+s.ismi+' '+s.id).toLowerCase().includes(q)&&(!fak||s.fakultet===fak));
+  const isMam=CU.rol==='mamuriyet';
+  document.getElementById('studentsBody').innerHTML=fil.length
+    ?fil.map(s=>`<tr>
+        <td><b>#${s.id}</b></td><td>${s.familiya} ${s.ismi}</td><td>${s.fakultet}</td><td>${s.kurs}</td>
+        <td><span class="badge bb">${s.xona||'—'}</span></td>
+        <td><span class="badge ${s.tolov==='To\'langan'?'bg':s.tolov==='Kechikdi'?'br':'bo'}">${s.tolov}</span></td>
+        <td><span class="badge ${s.holat==='Faol'?'bg':'bo'}">${s.holat}</span></td>
+        <td style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="viewStudent(${s.id})">Ko'rish</button>
+          ${isMam?`<button class="btn btn-warning btn-sm" onclick="editStudent(${s.id})">Tahrir</button>
+                   <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">O'chir</button>`:''}
+        </td></tr>`).join('')
+    :'<tr><td colspan="8" style="text-align:center;color:#546e7a;padding:18px;">Talabalar topilmadi</td></tr>';
+}
+
+function viewStudent(id){
+  const s=LS.get('students',[]).find(x=>x.id===id);if(!s)return;
+  document.getElementById('mViewTitle').textContent='👤 '+s.familiya+' '+s.ismi;
+  document.getElementById('mViewBody').innerHTML=`<div class="form-grid" style="font-size:0.88rem;gap:10px;">
+    <div><b>ID:</b> #${s.id}</div><div><b>Fakultet:</b> ${s.fakultet}</div>
+    <div><b>Kurs:</b> ${s.kurs}</div><div><b>Xona:</b> ${s.xona||'—'}</div>
+    <div><b>Telefon:</b> ${s.telefon}</div><div><b>Pasport:</b> ${s.pasport}</div>
+    <div><b>Tug'ilgan:</b> ${s.tug||'—'}</div><div><b>Kirish:</b> ${s.kirishSana||'—'}</div>
+    <div><b>To'lov:</b> ${s.tolov}</div><div><b>Holat:</b> ${s.holat}</div>
+    <div><b>Login:</b> ${s.login}</div>
+  </div>`;
+  openModal('modalView');
+}
+
+let editSId=null;
+function openAddStudent(){editSId=null;document.getElementById('mStudTitle').textContent='👤 Yangi Talaba';['mF','mI','mO','mTel','mPas','mTug','mXona','mLogin','mParol','mKSana'].forEach(i=>document.getElementById(i).value='');openModal('modalStudent');}
+function editStudent(id){
+  const s=LS.get('students',[]).find(x=>x.id===id);if(!s)return;
+  editSId=id;document.getElementById('mStudTitle').textContent='✏️ Talabani Tahrirlash';
+  document.getElementById('mF').value=s.familiya;document.getElementById('mI').value=s.ismi;
+  document.getElementById('mO').value=s.otasi||'';document.getElementById('mTel').value=s.telefon;
+  document.getElementById('mPas').value=s.pasport;document.getElementById('mTug').value=s.tug||'';
+  document.getElementById('mFak').value=s.fakultet;document.getElementById('mKurs').value=s.kurs;
+  document.getElementById('mXona').value=s.xona||'';document.getElementById('mLogin').value=s.login;
+  document.getElementById('mParol').value=s.parol;document.getElementById('mKSana').value=s.kirishSana||'';
+  openModal('modalStudent');
+}
+function saveStudent(){
+  const familiya=document.getElementById('mF').value.trim();
+  const ismi=document.getElementById('mI').value.trim();
+  const login=document.getElementById('mLogin').value.trim();
+  if(!familiya||!ismi||!login){alert('Majburiy maydonlarni to\'ldiring!');return;}
+  const students=LS.get('students',[]);
+  const d={familiya,ismi,otasi:document.getElementById('mO').value,telefon:document.getElementById('mTel').value,
+    pasport:document.getElementById('mPas').value,tug:document.getElementById('mTug').value,
+    fakultet:document.getElementById('mFak').value,kurs:document.getElementById('mKurs').value,
+    xona:document.getElementById('mXona').value,login,parol:document.getElementById('mParol').value,
+    kirishSana:document.getElementById('mKSana').value,tolov:'Kutilmoqda',holat:'Faol'};
+  if(editSId){
+    const i=students.findIndex(x=>x.id===editSId);
+    if(i>=0)students[i]={...students[i],...d};
+  } else {
+    const maxId=students.reduce((m,s)=>Math.max(m,s.id),1000);
+    students.push({id:maxId+1,...d});
+  }
+  LS.set('students',students);closeModal('modalStudent');renderStudents();
+}
+function deleteStudent(id){
+  if(!confirm('Talabani o\'chirishni tasdiqlaysizmi?'))return;
+  LS.set('students',LS.get('students',[]).filter(s=>s.id!==id));
+  renderStudents();
+}
+
+/* ══ ROOMS ══ */
+let curFilter='all';
+function renderRooms(f){
+  if(f)curFilter=f;
+  const rooms=LS.get('rooms',[]),students=LS.get('students',[]);
+  const grid=document.getElementById('roomGrid');if(!grid)return;
+  grid.innerHTML='';
+  rooms.forEach(room=>{
+    const used=students.filter(s=>s.xona===room.id).length;
+    let cls=used>=room.cap?'full':used>0?'partial':'available';
+    if(curFilter!=='all'&&curFilter!==cls)return;
+    const pct=room.cap?Math.round(used/room.cap*100):0;
+    const d=document.createElement('div');
+    d.className=`room-card ${cls}`;
+    d.innerHTML=`<div class="rnum">${room.id}</div>
+      <div style="font-size:1.3rem;margin:4px 0;">${cls==='full'?'🔴':cls==='available'?'🟢':'🟡'}</div>
+      <div class="rcap">${used}/${room.cap} kishi · ${room.qavat}-qavat</div>
+      <div class="pbar" style="margin-top:6px;"><div class="pfill ${cls==='full'?'high':cls==='partial'?'med':''}" style="width:${pct}%"></div></div>
+      <button class="btn btn-danger btn-sm" style="margin-top:8px;width:100%;" onclick="deleteRoom('${room.id}')">🗑️ O'chirish</button>`;
+    grid.appendChild(d);
+  });
+  if(!grid.children.length)grid.innerHTML='<p style="color:#546e7a;padding:10px;">Xonalar topilmadi</p>';
+}
+function filterRooms(f,btn){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');renderRooms(f);}
+function saveRoom(){
+  const num=document.getElementById('rNum').value.trim();
+  const cap=parseInt(document.getElementById('rCap').value);
+  if(!num||!cap){alert('Xona raqami va sig\'imni kiriting!');return;}
+  const rooms=LS.get('rooms',[]);
+  if(rooms.find(r=>r.id===num)){alert('Bu raqamli xona allaqachon mavjud!');return;}
+  rooms.push({id:num,qavat:document.getElementById('rQavat').value,cap,tur:document.getElementById('rTur').value});
+  LS.set('rooms',rooms);closeModal('modalRoom');renderRooms(curFilter);
+}
+function deleteRoom(id){
+  if(!confirm(`Xona #${id}ni o'chirishni tasdiqlaysizmi?`))return;
+  LS.set('rooms',LS.get('rooms',[]).filter(r=>r.id!==id));renderRooms(curFilter);
+}
+
+/* ══ TO'LOVLAR ══ */
+function renderTolovlar(){
+  const tolovlar=LS.get('tolovlar',[]),students=LS.get('students',[]);
+  const total=tolovlar.filter(t=>t.holat==='Muvaffaqiyatli').reduce((s,t)=>s+Number(t.summa),0);
+  document.getElementById('tolovStats').innerHTML=`
+    <div class="stat-card"><div class="icon">✅</div><div class="value" style="color:#2e7d32;">${tolovlar.filter(t=>t.holat==='Muvaffaqiyatli').length}</div><div class="label">Muvaffaqiyatli</div></div>
+    <div class="stat-card"><div class="icon">❌</div><div class="value" style="color:#c62828;">${tolovlar.filter(t=>t.holat==='Kechikdi').length}</div><div class="label">Kechikdi</div></div>
+    <div class="stat-card"><div class="icon">💵</div><div class="value" style="font-size:1.3rem;">${(total/1000000).toFixed(2)}M</div><div class="label">Jami (so'm)</div></div>`;
+
+  const isMam=CU.rol==='mamuriyet';
+  document.getElementById('tolovBody').innerHTML=tolovlar.map(t=>{
+    const s=students.find(x=>x.id===t.studentId);
+    const nm=s?s.familiya+' '+s.ismi:'#'+t.studentId;
+    return `<tr><td><b>${t.id}</b></td><td>${nm}</td><td>${Number(t.summa).toLocaleString()} so'm</td>
+      <td>${t.usul}</td><td>${t.sana||'—'}</td>
+      <td><span class="badge ${t.holat==='Muvaffaqiyatli'?'bg':t.holat==='Kechikdi'?'br':'bo'}">${t.holat}</span></td>
+      <td>${isMam?`<button class="btn btn-danger btn-sm" onclick="deleteTolov('${t.id}')">🗑️</button>`:'—'}</td></tr>`;
+  }).join('')||'<tr><td colspan="7" style="text-align:center;color:#546e7a;padding:18px;">To\'lovlar yo\'q</td></tr>';
+
+  const sel=document.getElementById('tolovTalaba');
+  if(sel)sel.innerHTML=students.map(s=>`<option value="${s.id}">${s.familiya} ${s.ismi}</option>`).join('');
+  const sd=document.getElementById('tolovSana');if(sd)sd.value=new Date().toISOString().split('T')[0];
+  const fw=document.getElementById('tolovFormWrap');if(fw)fw.style.display=isMam?'block':'none';
+}
+function addTolov(){
+  const studentId=parseInt(document.getElementById('tolovTalaba').value);
+  const summa=document.getElementById('tolovSumma').value;
+  const usul=document.getElementById('tolovUsul').value;
+  const sana=document.getElementById('tolovSana').value;
+  if(!summa){alert('Summani kiriting!');return;}
+  const tolovlar=LS.get('tolovlar',[]);
+  tolovlar.push({id:'TRX'+Date.now(),studentId,summa,usul,sana,holat:'Muvaffaqiyatli'});
+  LS.set('tolovlar',tolovlar);
+  const students=LS.get('students',[]);
+  const i=students.findIndex(x=>x.id===studentId);
+  if(i>=0){students[i].tolov="To'langan";LS.set('students',students);}
+  renderTolovlar();
+}
+function deleteTolov(id){
+  if(!confirm('To\'lovni o\'chirishni tasdiqlaysizmi?'))return;
+  LS.set('tolovlar',LS.get('tolovlar',[]).filter(t=>t.id!==id));renderTolovlar();
+}
+
+/* ══ KIRISH/CHIQISH ══ */
+function renderAccess(){
+  const students=LS.get('students',[]);
+  const sel=document.getElementById('accessTalaba');
+  if(sel)sel.innerHTML=students.map(s=>`<option value="${s.id}">${s.familiya} ${s.ismi}</option>`).join('');
+  const log=LS.get('access_log',[]);
+  document.getElementById('accessBody').innerHTML=log.slice().reverse().map((a,ri)=>{
+    const s=students.find(x=>x.id===a.studentId);
+    const nm=s?s.familiya+' '+s.ismi:'#'+a.studentId;
+    const late=new Date(a.vaqt).getHours()>=23||new Date(a.vaqt).getHours()<6;
+    const realIdx=log.length-1-ri;
+    return `<tr><td>${nm}</td><td>${s?.xona||'—'}</td>
+      <td>${a.amal==='Kirish'?'🔓 Kirish':'🔒 Chiqish'}</td>
+      <td>${a.vaqt.replace('T',' ')}</td>
+      <td><span class="badge ${late?'br':'bg'}">${late?'Kech kirish':'Normal'}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteAccess(${realIdx})">🗑️</button></td></tr>`;
+  }).join('')||'<tr><td colspan="6" style="text-align:center;color:#546e7a;padding:18px;">Jurnal bo\'sh</td></tr>';
+}
+function addAccess(){
+  const studentId=parseInt(document.getElementById('accessTalaba').value);
+  const amal=document.getElementById('accessAmal').value;
+  const log=LS.get('access_log',[]);
+  log.push({studentId,amal,vaqt:new Date().toISOString().slice(0,16)});
+  LS.set('access_log',log);renderAccess();
+}
+function deleteAccess(idx){
+  if(!confirm('Yozuvni o\'chirishni tasdiqlaysizmi?'))return;
+  const log=LS.get('access_log',[]);log.splice(idx,1);LS.set('access_log',log);renderAccess();
+}
+
+/* ══ HISOBOT ══ */
+function renderHisobot(){
+  const students=LS.get('students',[]),rooms=LS.get('rooms',[]),tolovlar=LS.get('tolovlar',[]);
+  const fakMap={};students.forEach(s=>{fakMap[s.fakultet]=(fakMap[s.fakultet]||0)+1;});
+  const maxF=Math.max(...Object.values(fakMap),1);
+  document.getElementById('hFak').innerHTML=Object.entries(fakMap).map(([f,c])=>`
+    <div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:3px;"><span>${f}</span><b>${c} ta</b></div>
+    <div class="pbar"><div class="pfill" style="width:${Math.round(c/maxF*100)}%"></div></div></div>`).join('')||'<p style="color:#546e7a;">Ma\'lumot yo\'q</p>';
+
+  const bo_sh=rooms.filter(r=>!students.some(s=>s.xona===r.id)).length;
+  const tolik=rooms.filter(r=>{const u=students.filter(s=>s.xona===r.id).length;return u>=r.cap&&u>0;}).length;
+  const qisman=rooms.length-bo_sh-tolik;
+  document.getElementById('hXona').innerHTML=`<div style="display:flex;gap:12px;text-align:center;flex-wrap:wrap;">
+    <div style="flex:1;background:#e8f5e9;border-radius:12px;padding:14px;"><div style="font-size:1.6rem;font-weight:800;color:#2e7d32;">${bo_sh}</div><div style="font-size:0.78rem;color:#546e7a;">Bo'sh</div></div>
+    <div style="flex:1;background:#fff3e0;border-radius:12px;padding:14px;"><div style="font-size:1.6rem;font-weight:800;color:#e65100;">${qisman}</div><div style="font-size:0.78rem;color:#546e7a;">Qisman</div></div>
+    <div style="flex:1;background:#ffcdd2;border-radius:12px;padding:14px;"><div style="font-size:1.6rem;font-weight:800;color:#c62828;">${tolik}</div><div style="font-size:0.78rem;color:#546e7a;">To'liq</div></div>
+  </div>`;
+
+  const totalSum=tolovlar.filter(t=>t.holat==='Muvaffaqiyatli').reduce((s,t)=>s+Number(t.summa),0);
+  document.getElementById('hMoliya').innerHTML=`<div class="stats-grid">
+    <div class="stat-card"><div class="icon">💵</div><div class="value">${(totalSum/1000000).toFixed(2)}M</div><div class="label">Jami yig'ilgan (so'm)</div></div>
+    <div class="stat-card"><div class="icon">✅</div><div class="value" style="color:#2e7d32;">${tolovlar.filter(t=>t.holat==='Muvaffaqiyatli').length}</div><div class="label">Tasdiqlangan</div></div>
+    <div class="stat-card"><div class="icon">❌</div><div class="value" style="color:#c62828;">${students.filter(s=>s.tolov==='Kechikdi').length}</div><div class="label">Kechikdi</div></div>
+  </div>`;
+}
+
+/* ══ ARIZALAR (ADMIN) ══ */
+function renderAdminArizalar(){
+  const arr=LS.get('arizalar',[]);
+  document.getElementById('adminArizaBody').innerHTML=arr.length
+    ?arr.map(a=>`<tr>
+        <td>${a.studentFIO}</td><td>${a.tur}</td>
+        <td style="max-width:180px;font-size:0.82rem;">${a.matn}</td><td>${a.sana}</td>
+        <td><span class="badge ${a.holat==="Qabul qilindi"?'bg':a.holat==="Rad etildi"?'br':'bb'}">${a.holat}</span></td>
+        <td style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" onclick="setAriza(${a.id},'Qabul qilindi')">✅</button>
+          <button class="btn btn-danger btn-sm" onclick="setAriza(${a.id},'Rad etildi')">❌</button>
+          <button class="btn btn-danger btn-sm" onclick="delAriza(${a.id})">🗑️</button>
+        </td></tr>`).join('')
+    :'<tr><td colspan="6" style="text-align:center;color:#546e7a;padding:18px;">Arizalar yo\'q</td></tr>';
+}
+function setAriza(id,holat){
+  const arr=LS.get('arizalar',[]);
+  const i=arr.findIndex(a=>a.id===id);
+  if(i>=0){arr[i].holat=holat;LS.set('arizalar',arr);renderAdminArizalar();}
+}
+function delAriza(id){
+  if(!confirm('Arizani o\'chirishni tasdiqlaysizmi?'))return;
+  LS.set('arizalar',LS.get('arizalar',[]).filter(a=>a.id!==id));renderAdminArizalar();
+}
+
+/* ══ BILDIRISHNOMALAR ══ */
+function renderNotiflar(){
+  const arr=LS.get('notiflar',[]);
+  document.getElementById('notifList').innerHTML=arr.slice().reverse().map((n,ri)=>{
+    const realIdx=arr.length-1-ri;
+    return `<div class="notif-item"><div class="ni-icon">📢</div>
+      <div class="ni-text"><strong>${n.matn}</strong><span>${n.sana} · ${n.kanal} · ${n.kim}</span></div>
+      <button class="btn btn-danger btn-sm" onclick="delNotif(${realIdx})">🗑️</button></div>`;
+  }).join('')||'<p style="color:#546e7a;font-size:0.88rem;">Bildirishnomalar yo\'q</p>';
+}
+function sendNotif(){
+  const matn=document.getElementById('notifMatn').value.trim();
+  const kanal=document.getElementById('notifKanal').value;
+  if(!matn){alert('Xabar kiriting!');return;}
+  const arr=LS.get('notiflar',[]);
+  arr.push({matn,kanal,sana:new Date().toLocaleString('uz'),kim:CU.ism||CU.login});
+  LS.set('notiflar',arr);
+  document.getElementById('notifMatn').value='';
+  renderNotiflar();
+}
+function delNotif(idx){
+  if(!confirm('O\'chirishni tasdiqlaysizmi?'))return;
+  const arr=LS.get('notiflar',[]);arr.splice(idx,1);LS.set('notiflar',arr);renderNotiflar();
+}
+
+/* ══ MODAL ══ */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+
+/* ══ INIT ══ */
+initData();
+</script>
+</body>
+</html>
